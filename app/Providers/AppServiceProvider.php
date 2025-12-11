@@ -10,6 +10,8 @@ use App\Models\Task;
 use App\Observers\Task\TaskObserver;
 use App\Models\User;
 use App\Observers\User\UserObserver;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,5 +32,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Task::observe(TaskObserver::class);
         User::observe(UserObserver::class);
+
+        RateLimiter::for('login', function ($request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('register', function ($request) {
+            return Limit::perMinute(3)->by($request->ip());
+        });
     }
 }
