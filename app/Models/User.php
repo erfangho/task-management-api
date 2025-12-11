@@ -16,6 +16,13 @@ class User extends Authenticatable
     use HasFactory, Notifiable, HasRoles, HasApiTokens;
 
     /**
+     * Spatie permission guard to use for roles/permissions.
+     *
+     * @var string
+     */
+    protected string $guard_name = 'web';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>

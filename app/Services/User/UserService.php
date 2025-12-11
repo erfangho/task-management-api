@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class UserService
 {
@@ -25,17 +26,19 @@ class UserService
 
     public function create(array $data): User
     {
-        $user = $this->userRepository->create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
+        return DB::transaction(function () use ($data) {
+            $user = $this->userRepository->create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+            ]);
 
-        if (! empty($data['roles'])) {
-            $user->syncRoles($data['roles']);
-        }
+            if (! empty($data['roles'])) {
+                $user->syncRoles($data['roles']);
+            }
 
-        return $user->load(['roles', 'permissions']);
+            return $user->load(['roles', 'permissions']);
+        });
     }
 
     public function update(User $user, array $data): User
