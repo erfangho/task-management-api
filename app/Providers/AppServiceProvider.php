@@ -6,6 +6,8 @@ use App\Interfaces\User\UserRepositoryInterface;
 use App\Interfaces\Task\TaskRepositoryInterface;
 use App\Repositories\User\UserRepository;
 use App\Repositories\Task\TaskRepository;
+use App\Models\Task;
+use App\Observers\Task\TaskObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +26,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Task::observe(TaskObserver::class);
     }
 }

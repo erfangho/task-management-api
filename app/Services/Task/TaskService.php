@@ -6,6 +6,7 @@ use App\Interfaces\Task\TaskRepositoryInterface;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 
 class TaskService
 {
@@ -15,16 +16,20 @@ class TaskService
 
     public function list(User $user, array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = $this->taskRepository->queryWithFilters($filters);
+        $cacheKey = $this->cacheKeyForList($user, $filters, $perPage);
 
-        if (! $user->can('tasks.manage')) {
-            $query->where(function ($builder) use ($user): void {
-                $builder->where('created_by', $user->id)
-                    ->orWhere('assigned_to', $user->id);
-            });
-        }
+        return Cache::tags(['tasks'])->remember($cacheKey, now()->addMinutes(5), function () use ($user, $filters, $perPage) {
+            $query = $this->taskRepository->queryWithFilters($filters);
 
-        return $query->paginate($perPage);
+            if (! $user->can('tasks.manage')) {
+                $query->where(function ($builder) use ($user): void {
+                    $builder->where('created_by', $user->id)
+                        ->orWhere('assigned_to', $user->id);
+                });
+            }
+
+            return $query->paginate($perPage);
+        });
     }
 
     public function create(User $user, array $data): Task
@@ -57,5 +62,12 @@ class TaskService
     public function delete(Task $task): void
     {
         $this->taskRepository->delete($task);
+    }
+
+    private function cacheKeyForList(User $user, array $filters, int $perPage): string
+    {
+        ksort($filters);
+
+        return 'tasks:list:' . $user->id . ':' . md5(json_encode([$filters, $perPage]));
     }
 }
