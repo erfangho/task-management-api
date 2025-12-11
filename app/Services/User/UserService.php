@@ -6,6 +6,7 @@ use App\Interfaces\User\UserRepositoryInterface;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Cache;
 
 class UserService
 {
@@ -15,7 +16,11 @@ class UserService
 
     public function list(int $perPage = 15): LengthAwarePaginator
     {
-        return $this->userRepository->paginate($perPage);
+        $cacheKey = $this->cacheKeyForList($perPage);
+
+        return Cache::tags(['users'])->remember($cacheKey, now()->addMinutes(5), function () use ($perPage) {
+            return $this->userRepository->paginate($perPage);
+        });
     }
 
     public function create(array $data): User
@@ -56,5 +61,10 @@ class UserService
     public function delete(User $user): void
     {
         $this->userRepository->delete($user);
+    }
+
+    private function cacheKeyForList(int $perPage): string
+    {
+        return 'users:list:' . $perPage;
     }
 }
