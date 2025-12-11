@@ -16,7 +16,7 @@ class TaskController extends Controller
 {
     public function __construct(private readonly TaskService $taskService)
     {
-        $this->middleware('auth:sanctum');
+    
     }
 
     public function index(TaskIndexRequest $request): JsonResponse

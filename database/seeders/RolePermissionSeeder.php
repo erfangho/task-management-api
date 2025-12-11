@@ -28,6 +28,9 @@ class RolePermissionSeeder extends Seeder
 
         $adminRole->givePermissionTo(Permission::all());
 
-        $userRole->givePermissionTo(['tasks.view', 'tasks.create']);
+        $userRole->givePermissionTo([
+            'tasks.view',
+            'tasks.create',
+        ]);
     }
 }
