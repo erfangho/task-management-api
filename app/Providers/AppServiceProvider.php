@@ -6,6 +6,8 @@ use App\Interfaces\User\UserRepositoryInterface;
 use App\Interfaces\Task\TaskRepositoryInterface;
 use App\Repositories\User\UserRepository;
 use App\Repositories\Task\TaskRepository;
+use App\Interfaces\Activity\ActivityLogRepositoryInterface;
+use App\Repositories\Activity\ActivityLogRepository;
 use App\Models\Task;
 use App\Observers\Task\TaskObserver;
 use App\Models\User;
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(TaskRepositoryInterface::class, TaskRepository::class);
+        $this->app->bind(ActivityLogRepositoryInterface::class, ActivityLogRepository::class);
     }
 
     /**
